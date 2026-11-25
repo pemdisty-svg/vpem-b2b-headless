@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Image from 'next/image'; // ĐÃ THÊM: Thư viện tối ưu ảnh của Next.js
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { ShieldCheck, Download, CheckCircle, FileText, ChevronRight, X, Send, PlayCircle, ShoppingBag, Link2 } from 'lucide-react';
 import Link from 'next/link';
@@ -92,7 +92,6 @@ export default function ProductViewClient({
           {/* CỘT TRÁI: SLIDER HÌNH ẢNH */}
           <div className="lg:col-span-5 lg:sticky lg:top-8 bg-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col items-center">
             
-            {/* ĐÃ CẬP NHẬT: Thay thẻ img bằng Image của Next.js, tự động chuyển đổi link sang https để tránh lỗi */}
             <div className="relative w-full aspect-square flex items-center justify-center mb-6 bg-white overflow-hidden">
               {product.gallery && product.gallery.length > 0 && product.gallery[currentImageIndex] ? (
                 <Image 
@@ -144,7 +143,7 @@ export default function ProductViewClient({
               
               {product.tech_specs ? (
                 <div 
-                  className="prose prose-sm max-w-none text-gray-600 border-t border-gray-100 pt-4"
+                  className="text-sm text-gray-700 leading-relaxed border-t border-gray-100 pt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_li]:leading-relaxed [&_li::marker]:text-gray-600 [&_strong]:font-bold [&_strong]:text-gray-900"
                   dangerouslySetInnerHTML={{ __html: product.tech_specs }} 
                 />
               ) : (
@@ -175,7 +174,6 @@ export default function ProductViewClient({
                 </div>
               </div>
 
-              {/* ĐÃ CẬP NHẬT: Khối hộp xám chỉ hiển thị nếu có giá tiền MSRP > 0 hoặc Khách đã Đăng nhập */}
               {(product.regular_price > 0 || session) && (
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-4 max-w-md space-y-3">
                   {product.regular_price > 0 && (
@@ -279,7 +277,7 @@ export default function ProductViewClient({
                   {locale === 'vi' ? 'Bài viết về sản phẩm' : 'Product Overview'}
                 </h3>
                 <div 
-                  className="prose prose-sm max-w-none text-gray-600" 
+                  className="text-sm text-gray-600 leading-relaxed space-y-3 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-gray-900 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-gray-900 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-1.5 [&_li::marker]:text-gray-600 [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto" 
                   dangerouslySetInnerHTML={{ __html: product.content }} 
                 />
               </div>

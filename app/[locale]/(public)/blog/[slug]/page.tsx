@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, Calendar, Tag } from 'lucide-react';
-import { fetchGraphQL } from '../../../../../lib/api';
+import { fetchGraphQL, resolveWpImageUrl, rewriteWpHtmlImages } from '../../../../../lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,10 +96,8 @@ function formatDateVN(dateStr?: string): string {
 }
 
 function getSafeImageUrl(url?: string, fallbackText: string = 'VPEM News'): string {
-  if (!url) {
-    return `https://placehold.co/600x400/1e293b/f8fafc?text=${encodeURIComponent(fallbackText)}`;
-  }
-  return url.replace('http://', 'https://');
+  const fallback = `https://placehold.co/600x400/1e293b/f8fafc?text=${encodeURIComponent(fallbackText)}`;
+  return resolveWpImageUrl(url, fallback);
 }
 
 export async function generateMetadata({
@@ -192,10 +190,7 @@ export default async function BlogDetailPage({
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 3);
 
-  const cleanedContent = (singlePost.content || '').replace(
-    /http:\/\/data\.vpem\.vn/g,
-    'https://data.vpem.vn'
-  );
+  const cleanedContent = rewriteWpHtmlImages(singlePost.content);
 
   return (
     <div className="w-full bg-white font-sans py-10 md:py-14">
@@ -233,7 +228,6 @@ export default async function BlogDetailPage({
             <img
               src={getSafeImageUrl(singlePost.featuredImage.node.sourceUrl)}
               alt={singlePost.title}
-              referrerPolicy="no-referrer"
               className="w-full max-h-[520px] object-cover"
             />
           </div>
@@ -260,7 +254,6 @@ export default async function BlogDetailPage({
                     <img
                       src={getSafeImageUrl(rel.featuredImage?.node?.sourceUrl, rel.title)}
                       alt={rel.title}
-                      referrerPolicy="no-referrer"
                       className="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>

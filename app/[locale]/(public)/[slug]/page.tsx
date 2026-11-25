@@ -15,7 +15,7 @@ import {
   Clock,
   ChevronRight,
 } from 'lucide-react';
-import { fetchGraphQL } from '../../../../lib/api';
+import { fetchGraphQL, resolveWpImageUrl, rewriteWpHtmlImages } from '../../../../lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -268,11 +268,8 @@ export default async function DynamicLandingPage({
     (isVi ? knownFallback?.viTitle : knownFallback?.enTitle) ||
     '';
   const subtitle = isVi ? knownFallback?.viSubtitle : knownFallback?.enSubtitle;
-  const bannerImage = matchedPage?.featuredImage?.node?.sourceUrl?.replace('http://', 'https://');
-  const cleanedContent = (matchedPage?.content || '').replace(
-    /http:\/\/data\.vpem\.vn/g,
-    'https://data.vpem.vn'
-  );
+  const bannerImage = resolveWpImageUrl(matchedPage?.featuredImage?.node?.sourceUrl);
+  const cleanedContent = rewriteWpHtmlImages(matchedPage?.content);
   const hasContent = stripHtml(cleanedContent).length > 0 || cleanedContent.includes('<img');
 
   const proseClasses =
@@ -393,7 +390,6 @@ export default async function DynamicLandingPage({
                 <img
                   src={bannerImage}
                   alt={title}
-                  referrerPolicy="no-referrer"
                   className="w-full h-auto block"
                 />
               </div>
@@ -429,7 +425,6 @@ export default async function DynamicLandingPage({
             <img
               src={bannerImage}
               alt={title}
-              referrerPolicy="no-referrer"
               className="w-full max-w-[1920px] mx-auto h-auto block"
             />
           </div>
@@ -477,7 +472,6 @@ export default async function DynamicLandingPage({
           <img
             src={bannerImage}
             alt={title}
-            referrerPolicy="no-referrer"
             className="w-full max-w-[1920px] mx-auto h-auto block"
           />
         </div>

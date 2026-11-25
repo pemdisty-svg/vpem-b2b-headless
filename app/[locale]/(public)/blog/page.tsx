@@ -2,7 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
-import { fetchGraphQL } from '../../../../lib/api';
+import { fetchGraphQL, resolveWpImageUrl } from '../../../../lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,10 +82,8 @@ function formatDateVN(dateStr?: string): string {
 }
 
 function getSafeImageUrl(url?: string, fallbackText: string = 'VPEM News'): string {
-  if (!url) {
-    return `https://placehold.co/600x400/1e293b/f8fafc?text=${encodeURIComponent(fallbackText)}`;
-  }
-  return url.replace('http://', 'https://');
+  const fallback = `https://placehold.co/600x400/1e293b/f8fafc?text=${encodeURIComponent(fallbackText)}`;
+  return resolveWpImageUrl(url, fallback);
 }
 
 export async function generateMetadata({
@@ -211,7 +209,6 @@ export default async function BlogPage({
                   <img
                     src={getSafeImageUrl(item.featuredImage?.node?.sourceUrl, item.title)}
                     alt={item.title}
-                    referrerPolicy="no-referrer"
                     className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
@@ -253,7 +250,6 @@ export default async function BlogPage({
                     <img
                       src={getSafeImageUrl(news.featuredImage?.node?.sourceUrl, news.title)}
                       alt={news.title}
-                      referrerPolicy="no-referrer"
                       className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-700"
                     />
                   </Link>
@@ -303,7 +299,6 @@ export default async function BlogPage({
                     <img
                       src={getSafeImageUrl(pr.featuredImage?.node?.sourceUrl, 'VPEM')}
                       alt={pr.title}
-                      referrerPolicy="no-referrer"
                       className="w-24 h-20 object-cover shrink-0 bg-gray-100"
                     />
                     <div>
@@ -354,7 +349,6 @@ export default async function BlogPage({
                     <img
                       src={getSafeImageUrl(item.featuredImage?.node?.sourceUrl, 'Gallery')}
                       alt={item.title}
-                      referrerPolicy="no-referrer"
                       className="w-full h-32 object-cover cursor-pointer hover:opacity-80 transition-opacity"
                     />
                   </Link>

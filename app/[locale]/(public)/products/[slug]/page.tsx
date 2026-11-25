@@ -1,6 +1,6 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
-import { fetchGraphQL } from './../../../../../lib/api';
+import { fetchGraphQL, resolveWpImageUrl, rewriteWpHtmlImages } from './../../../../../lib/api';
 import ProductViewClient from './ProductViewClient';
 import { Metadata } from 'next';
 
@@ -70,6 +70,34 @@ const GET_PRODUCT_AND_RELATED = `
   }
 `;
 
+/**
+ * Chuẩn hóa nội dung Tech Specs từ WordPress thành danh sách <ul><li>
+ * dù admin nhập dạng <ul><li>, từng đoạn <p>, thẻ <br> hay xuống dòng thuần.
+ */
+function formatTechSpecsHtml(rawHtml?: string | null): string {
+  if (!rawHtml || !rawHtml.trim()) return '';
+
+  const trimmed = rawHtml.trim();
+
+  // Nếu đã có sẵn danh sách <ul> hoặc <ol>, giữ nguyên cấu trúc gốc
+  if (/<ul[\s>]|<ol[\s>]/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  // Tách các dòng theo </p>, <br>, hoặc ký tự xuống dòng \n
+  const items = trimmed
+    .replace(/<\/p>\s*<p[^>]*>/gi, '\n')
+    .replace(/<\/?p[^>]*>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[\s•\-*–—]+/, '').trim())
+    .filter(Boolean);
+
+  if (items.length === 0) return '';
+
+  return `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+}
+
 // HÀM TẠO METADATA ĐỘNG TỪ GRAPHQL
 export async function generateMetadata({
   params,
@@ -84,7 +112,9 @@ export async function generateMetadata({
     return { title: 'Không tìm thấy sản phẩm' };
   }
 
-  const imageUrl = product.featuredImage?.node?.sourceUrl || '/logo.png';
+  const imageUrl = product.featuredImage?.node?.sourceUrl
+    ? product.featuredImage.node.sourceUrl.replace('http://', 'https://')
+    : '/logo.png';
 
   return {
     title: product.title,
@@ -127,7 +157,9 @@ export default async function ProductDetailPage({
     productData?.productImage1?.node?.sourceUrl,
     productData?.productImage2?.node?.sourceUrl,
     productData?.productImage3?.node?.sourceUrl,
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .map((url) => resolveWpImageUrl(url));
 
   const gallery =
     rawGallery.length > 0 ? rawGallery : ['https://placehold.co/600x400?text=No+Image'];
@@ -145,7 +177,8 @@ export default async function ProductDetailPage({
     }
   }
 
-  const displayContent = content;
+  const displayContent = rewriteWpHtmlImages(content);
+  const formattedTechSpecs = formatTechSpecsHtml(productData?.techSpecs);
 
   const product = {
     title: title,
@@ -161,10 +194,12 @@ export default async function ProductDetailPage({
       : locale === 'vi'
       ? 'Tiêu chuẩn'
       : 'Standard',
-    datasheet_url: productData?.datasheetPdf?.node?.mediaItemUrl || null,
+    datasheet_url: productData?.datasheetPdf?.node?.mediaItemUrl
+      ? productData.datasheetPdf.node.mediaItemUrl.replace('http://', 'https://')
+      : null,
     gallery: gallery,
     content: displayContent || '',
-    tech_specs: productData?.techSpecs || '',
+    tech_specs: formattedTechSpecs,
     youtube_url: productData?.youtubeUrl || null,
   };
 
@@ -186,7 +221,10 @@ export default async function ProductDetailPage({
       return {
         title: p.title,
         slug: p.slug,
-        image: p.featuredImage?.node?.sourceUrl || 'https://placehold.co/600x400?text=No+Image',
+        image: resolveWpImageUrl(
+          p.featuredImage?.node?.sourceUrl,
+          'https://placehold.co/600x400?text=No+Image'
+        ),
         sku: p.productData?.productSku || '',
         price: Number(p.productData?.regularPrice) || 0,
         b2b_price: Number(p.productData?.b2bPrice) || 0,

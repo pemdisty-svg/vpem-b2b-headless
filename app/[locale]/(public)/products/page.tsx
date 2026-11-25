@@ -5,7 +5,7 @@ import CategoryFilterSidebar, {
   CategoryTerm,
   BrandTerm,
 } from '../../../../components/CategoryFilterSidebar';
-import { fetchGraphQL } from '../../../../lib/api';
+import { fetchGraphQL, resolveWpImageUrl } from '../../../../lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,8 +106,10 @@ export default async function ProductsPage({
       id: index + 1,
       slug: node.slug,
       title: node.title,
-      featured_image:
-        node.featuredImage?.node?.sourceUrl || 'https://placehold.co/600x400?text=No+Image',
+      featured_image: resolveWpImageUrl(
+        node.featuredImage?.node?.sourceUrl,
+        'https://placehold.co/600x400?text=No+Image'
+      ),
       product_sku: node.productData?.productSku || 'Đang cập nhật',
       product_brand: primaryBrand,
       regular_price: Number(node.productData?.regularPrice) || 0,

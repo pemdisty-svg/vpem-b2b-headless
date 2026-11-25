@@ -1,11 +1,11 @@
 const API_URL = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || 'https://data.vpem.vn/graphql';
 
 /**
- * Hàm lấy dữ liệu từ WordPress GraphQL tích hợp Caching của Next.js
- * @param query Câu lệnh GraphQL
- * @param variables Biến truyền vào
- * @param revalidateTime Thời gian lưu bộ nhớ tạm (giây). Mặc định 60s. Truyền 0 để cập nhật tức thì (0s).
- * @param tags Nhãn để xóa cache chủ động (On-demand Revalidation)
+- Hàm lấy dữ liệu từ WordPress GraphQL tích hợp Caching của Next.js
+- @param query Câu lệnh GraphQL
+- @param variables Biến truyền vào
+- @param revalidateTime Thời gian lưu bộ nhớ tạm (giây). Mặc định 60s. Truyền 0 để cập nhật tức thì (0s).
+- @param tags Nhãn để xóa cache chủ động (On-demand Revalidation)
  */
 export async function fetchGraphQL(
   query: string,
@@ -38,4 +38,49 @@ export async function fetchGraphQL(
     throw new Error('Không thể lấy dữ liệu từ WordPress API');
   }
   return json.data;
+}
+
+/**
+ * Chuyển đổi URL ảnh từ data.vpem.vn sang route proxy nội bộ /api/image-proxy
+ * để loại bỏ hoàn toàn lỗi 403 Forbidden do Hotlink Protection / Referer.
+ */
+export function resolveWpImageUrl(url?: string | null, fallbackUrl?: string): string {
+  if (!url || !url.trim()) {
+    return fallbackUrl || '';
+  }
+
+  const normalized = url.trim().replace(/^http:\/\//i, 'https://');
+
+  if (normalized.startsWith('/api/image-proxy')) {
+    return normalized;
+  }
+
+  try {
+    const parsed = new URL(normalized);
+    if (
+      parsed.hostname.toLowerCase() === 'data.vpem.vn' ||
+      parsed.hostname.toLowerCase() === 'www.data.vpem.vn'
+    ) {
+      return `/api/image-proxy?url=${encodeURIComponent(normalized)}`;
+    }
+  } catch {
+    // Giữ nguyên nếu là đường dẫn tương đối nội bộ (/pic/..., /logo.png)
+  }
+
+  return normalized;
+}
+
+/**
+ * Tự động viết lại toàn bộ src và srcset của ảnh từ data.vpem.vn bên trong nội dung HTML WordPress
+ */
+export function rewriteWpHtmlImages(html?: string | null): string {
+  if (!html) return '';
+
+  return html.replace(
+    /https?:\/\/(?:www\.)?data\.vpem\.vn\/wp-content\/uploads\/[^\s"'<>)]+/gi,
+    (match) => {
+      const httpsUrl = match.replace(/^http:\/\//i, 'https://');
+      return `/api/image-proxy?url=${encodeURIComponent(httpsUrl)}`;
+    }
+  );
 }
