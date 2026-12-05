@@ -209,7 +209,7 @@ export default async function ProductDetailPage({
         p.productBrands?.nodes?.[0]?.name || p.productData?.productBrand?.trim() || 'VPEM';
       return pBrand.toLowerCase() === currentBrand.toLowerCase() && p.slug !== slug;
     })
-    .slice(0, 4)
+    .slice(0, 6)
     .map((p: any) => {
       let rStock = p.productData?.stockStatus || 'Liên hệ';
       if (locale === 'en') {
