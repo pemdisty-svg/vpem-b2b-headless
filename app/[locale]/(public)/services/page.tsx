@@ -108,17 +108,17 @@ export default async function ServicesPage({
         {services.map((service) => (
           <div
             key={service.id}
-            className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow flex flex-col"
+            className="group bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-all duration-300 flex flex-col"
           >
-            <div className="w-12 h-12 bg-blue-50 rounded-lg mb-6 overflow-hidden flex items-center justify-center flex-shrink-0">
+            <div className="w-full h-56 mb-6 rounded-xl overflow-hidden bg-slate-50/60 flex items-center justify-center p-2">
               <img
                 src={service.image}
                 alt={service.title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
               />
             </div>
 
-            <h3 className="text-lg font-bold text-gray-900 mb-3 leading-snug">
+            <h3 className="text-lg font-bold text-gray-900 mb-3 leading-snug min-h-[3.25rem]">
               {service.title}
             </h3>
 
