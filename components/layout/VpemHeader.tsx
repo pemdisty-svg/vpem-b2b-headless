@@ -8,6 +8,7 @@ import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 
 import { useCartStore } from '../../lib/store/useCartStore';
+import NoelHat from '../NoelHat';
 
 export default function VpemHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -66,7 +67,12 @@ export default function VpemHeader() {
 
         {/* Logo */}
         <div className="cursor-pointer flex-shrink-0 mr-8 z-50 relative">
-           <Link href={`/${locale}`} onClick={() => setIsMobileMenuOpen(false)}>
+           <Link
+             href={`/${locale}`}
+             onClick={() => setIsMobileMenuOpen(false)}
+             className="relative inline-flex items-center"
+           >
+             <NoelHat className="absolute -top-3 -left-2.5 w-6 h-5 -rotate-12 z-10" />
              <Image 
                 src="/logo.png" 
                 alt="VPEM Logo" 

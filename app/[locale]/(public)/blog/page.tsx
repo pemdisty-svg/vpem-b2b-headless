@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ChevronRight, ArrowLeft } from 'lucide-react';
 import { fetchGraphQL, resolveWpImageUrl } from '../../../../lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const GET_ALL_POSTS_QUERY = `
   query GetAllBlogPosts {
@@ -113,7 +113,7 @@ export default async function BlogPage({
   const isVi = locale === 'vi';
   const targetLang = locale.toLowerCase();
 
-  const listData = await fetchGraphQL(GET_ALL_POSTS_QUERY, {}, 0);
+  const listData = await fetchGraphQL(GET_ALL_POSTS_QUERY, {}, 300);
   const rawPosts: WPPost[] = listData?.posts?.nodes || [];
 
   // Lọc bài viết khớp với ngôn ngữ hiện tại (vi hoặc en)

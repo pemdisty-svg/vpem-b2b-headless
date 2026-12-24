@@ -9,6 +9,8 @@ import VpemHeader from '../../components/layout/VpemHeader';
 import VpemFooter from '../../components/layout/VpemFooter'; 
 import QuoteCartDrawer from '../../components/cart/QuoteCartDrawer';
 
+import NoelSnowfall from '../../components/NoelSnowfall';
+
 // 2. ĐÃ BỔ SUNG: Cấu hình SEO Metadata toàn cục cho website
 export const metadata: Metadata = {
   title: {
@@ -40,6 +42,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body className="bg-gray-50 text-pem-dark antialiased flex flex-col min-h-screen">
+        <NoelSnowfall />
         <AuthProvider>
           <NextIntlClientProvider messages={messages}>
             

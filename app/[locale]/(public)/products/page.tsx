@@ -7,7 +7,7 @@ import CategoryFilterSidebar, {
 } from '../../../../components/CategoryFilterSidebar';
 import { fetchGraphQL, resolveWpImageUrl } from '../../../../lib/api';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const GET_PRODUCTS_AND_FILTERS_QUERY = `
   query GetProductsAndFilters {
@@ -81,7 +81,7 @@ export default async function ProductsPage({
   const { category, brand, q } = await searchParams;
   const t = await getTranslations('Products');
 
-  const data = await fetchGraphQL(GET_PRODUCTS_AND_FILTERS_QUERY, {}, 0);
+  const data = await fetchGraphQL(GET_PRODUCTS_AND_FILTERS_QUERY, {}, 300);
 
   const productsData = data?.vpemProducts?.nodes || [];
   const wpCategories: CategoryTerm[] = data?.productCategories?.nodes || [];
