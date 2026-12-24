@@ -72,7 +72,7 @@ export default function VpemHeader() {
              onClick={() => setIsMobileMenuOpen(false)}
              className="relative inline-flex items-center"
            >
-             <NoelHat className="absolute -top-3 -left-2.5 w-6 h-5 -rotate-12 z-10" />
+             <NoelHat className="absolute -top-4 -left-3.5 w-10 h-8 -rotate-12 z-10" />
              <Image 
                 src="/logo.png" 
                 alt="VPEM Logo" 
