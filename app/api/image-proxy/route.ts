@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const ALLOWED_HOSTS = new Set(['data.vpem.vn', 'www.data.vpem.vn']);
 
+const UPSTREAM_TIMEOUT_MS = 8000;
+
 async function fetchUpstreamImage(url: string, withReferer: boolean) {
   const headers: Record<string, string> = {
     'User-Agent':
@@ -16,6 +18,7 @@ async function fetchUpstreamImage(url: string, withReferer: boolean) {
   return fetch(url, {
     headers,
     cache: 'no-store',
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
 }
 

@@ -1,4 +1,60 @@
+import { cache } from 'react';
+
 const API_URL = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || 'https://data.vpem.vn/graphql';
+const DEFAULT_FETCH_TIMEOUT_MS = 8000;
+
+const executeGraphQL = cache(
+  async (
+    query: string,
+    serializedVariables: string,
+    revalidateTime: number,
+    serializedTags: string
+  ) => {
+    const variables = serializedVariables ? JSON.parse(serializedVariables) : {};
+    const tags = serializedTags ? serializedTags.split(',').filter(Boolean) : [];
+
+    const fetchOptions: RequestInit & { next?: { revalidate?: number; tags?: string[] } } = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(DEFAULT_FETCH_TIMEOUT_MS),
+    };
+
+    if (revalidateTime === 0) {
+      fetchOptions.cache = 'no-store';
+    } else {
+      fetchOptions.next = {
+        revalidate: revalidateTime,
+        tags,
+      };
+    }
+
+    const res = await fetch(API_URL, fetchOptions);
+    const contentType = res.headers.get('content-type') || '';
+
+    if (!res.ok) {
+      const preview = (await res.text().catch(() => '')).slice(0, 200);
+      console.error(`WordPress GraphQL HTTP ${res.status}:`, preview);
+      throw new Error(`WordPress API returned HTTP ${res.status}`);
+    }
+
+    if (!contentType.toLowerCase().includes('application/json')) {
+      const preview = (await res.text().catch(() => '')).slice(0, 200);
+      console.error(`WordPress GraphQL returned non-JSON (${contentType}):`, preview);
+      throw new Error('WordPress API did not return JSON');
+    }
+
+    const json = await res.json();
+    if (json.errors) {
+      console.error('Lỗi GraphQL:', json.errors);
+      throw new Error('Không thể lấy dữ liệu từ WordPress API');
+    }
+    return json.data;
+  }
+);
 
 /**
 - Hàm lấy dữ liệu từ WordPress GraphQL tích hợp Caching của Next.js
@@ -13,31 +69,12 @@ export async function fetchGraphQL(
   revalidateTime: number = 60,
   tags: string[] = []
 ) {
-  const fetchOptions: RequestInit & { next?: { revalidate?: number; tags?: string[] } } = {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ query, variables }),
-  };
-
-  if (revalidateTime === 0) {
-    fetchOptions.cache = 'no-store';
-  } else {
-    fetchOptions.next = {
-      revalidate: revalidateTime,
-      tags: tags,
-    };
-  }
-
-  const res = await fetch(API_URL, fetchOptions);
-
-  const json = await res.json();
-  if (json.errors) {
-    console.error('Lỗi GraphQL:', json.errors);
-    throw new Error('Không thể lấy dữ liệu từ WordPress API');
-  }
-  return json.data;
+  return executeGraphQL(
+    query,
+    JSON.stringify(variables || {}),
+    revalidateTime,
+    tags.join(',')
+  );
 }
 
 /**

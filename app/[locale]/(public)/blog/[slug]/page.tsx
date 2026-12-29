@@ -109,7 +109,7 @@ export async function generateMetadata({
   const decodedSlug = decodeURIComponent(slug);
 
   try {
-    const data = await fetchGraphQL(GET_POST_DETAIL_AND_RELATED, { slug: decodedSlug }, 0);
+    const data = await fetchGraphQL(GET_POST_DETAIL_AND_RELATED, { slug: decodedSlug }, 300, ['posts']);
     const singlePost: WPPostDetail | undefined = data?.post;
 
     if (!singlePost) {
@@ -157,7 +157,7 @@ export default async function BlogDetailPage({
   const targetLang = locale.toLowerCase();
   const decodedSlug = decodeURIComponent(slug);
 
-  const data = await fetchGraphQL(GET_POST_DETAIL_AND_RELATED, { slug: decodedSlug }, 0);
+  const data = await fetchGraphQL(GET_POST_DETAIL_AND_RELATED, { slug: decodedSlug }, 300, ['posts']);
   const singlePost: WPPostDetail | undefined = data?.post;
   const recentPosts: WPPostDetail[] = data?.posts?.nodes || [];
 
