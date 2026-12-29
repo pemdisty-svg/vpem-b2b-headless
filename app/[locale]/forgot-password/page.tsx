@@ -21,10 +21,14 @@ export default function ForgotPasswordPage() {
 
     try {
       // Gọi API yêu cầu khôi phục mật khẩu từ Backend WordPress
-      const res = await fetch(`${process.env.NEXT_PUBLIC_WORDPRESS_API_URL || ''}/wp-json/wp/v2/users/lost-password`, {
+      const baseUrl = (
+        process.env.NEXT_PUBLIC_WORDPRESS_API_URL || 'https://data.vpem.vn'
+      ).replace(/\/graphql\/?$/, '');
+      const res = await fetch(`${baseUrl}/wp-json/wp/v2/users/lost-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
+        signal: AbortSignal.timeout(8000),
       });
 
       if (res.ok) {

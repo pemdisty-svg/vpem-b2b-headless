@@ -178,7 +178,7 @@ export async function generateMetadata({
   const isVi = locale === 'vi';
 
   try {
-    const data = await fetchGraphQL(GET_ALL_WP_PAGES, {}, 0);
+    const data = await fetchGraphQL(GET_ALL_WP_PAGES, {}, 300, ['pages']);
     const allPages: WPPage[] = data?.pages?.nodes || [];
     const matched = allPages.find((p) => p.slug.toLowerCase() === decodedSlug);
 
@@ -226,7 +226,7 @@ export default async function DynamicLandingPage({
 
   let allPages: WPPage[] = [];
   try {
-    const data = await fetchGraphQL(GET_ALL_WP_PAGES, {}, 0);
+    const data = await fetchGraphQL(GET_ALL_WP_PAGES, {}, 300, ['pages']);
     allPages = data?.pages?.nodes || [];
   } catch {
     allPages = [];

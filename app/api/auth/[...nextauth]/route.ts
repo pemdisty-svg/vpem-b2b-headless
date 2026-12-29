@@ -16,19 +16,30 @@ const handler = NextAuth({
 
         try {
           // Lấy Base URL, bỏ đi '/graphql' nếu có
-          const baseUrl = (process.env.NEXT_PUBLIC_WORDPRESS_API_URL || '').replace('/graphql', '');
-          
+          const baseUrl = (
+            process.env.NEXT_PUBLIC_WORDPRESS_API_URL || 'https://data.vpem.vn'
+          ).replace(/\/graphql\/?$/, '');
+
           // Gọi API lấy JWT Token từ WordPress
           const res = await fetch(`${baseUrl}/wp-json/jwt-auth/v1/token`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              Accept: 'application/json',
             },
             body: JSON.stringify({
               username: credentials.email, // Plugin JWT dùng 'username'
               password: credentials.password,
             }),
+            signal: AbortSignal.timeout(8000),
           });
+
+          const contentType = res.headers.get('content-type') || '';
+          if (!contentType.toLowerCase().includes('application/json')) {
+            const preview = (await res.text().catch(() => '')).slice(0, 200);
+            console.error(`Auth upstream non-JSON (${res.status}):`, preview);
+            return null;
+          }
 
           const data = await res.json();
 
@@ -43,7 +54,7 @@ const handler = NextAuth({
               role: "customer", // Mặc định là customer, bạn có thể lấy thêm từ API nếu cần
             };
           }
-          
+
           return null; // Đăng nhập thất bại (sai pass/email)
         } catch (error) {
           console.error("Auth error:", error);
@@ -53,7 +64,7 @@ const handler = NextAuth({
     })
   ],
   pages: {
-    signIn: '/en/login', // NextAuth sẽ tự động chuyển hướng về đây nếu chưa đăng nhập
+    signIn: '/login', // NextAuth sẽ tự động chuyển hướng về đây nếu chưa đăng nhập
   },
   callbacks: {
     async jwt({ token, user }) {
@@ -71,7 +82,7 @@ const handler = NextAuth({
       return session;
     }
   },
-  secret: process.env.NEXTAUTH_SECRET || "vpem-secret-key-super-secure-2026",
+  secret: process.env.NEXTAUTH_SECRET,
 });
 
 export { handler as GET, handler as POST };

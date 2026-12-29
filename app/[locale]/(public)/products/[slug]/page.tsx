@@ -105,34 +105,39 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const data = await fetchGraphQL(GET_PRODUCT_AND_RELATED, { id: slug }, 0);
-  const product = data?.vpemProduct;
 
-  if (!product) {
-    return { title: 'Không tìm thấy sản phẩm' };
-  }
+  try {
+    const data = await fetchGraphQL(GET_PRODUCT_AND_RELATED, { id: slug }, 300, ['products']);
+    const product = data?.vpemProduct;
 
-  const imageUrl = product.featuredImage?.node?.sourceUrl
-    ? product.featuredImage.node.sourceUrl.replace('http://', 'https://')
-    : '/logo.png';
+    if (!product) {
+      return { title: 'Không tìm thấy sản phẩm' };
+    }
 
-  return {
-    title: product.title,
-    description: `Mua ${product.title} chính hãng tại VPEM Corporation. SKU: ${product.productData?.productSku || 'Đang cập nhật'}.`,
-    openGraph: {
+    const imageUrl = product.featuredImage?.node?.sourceUrl
+      ? product.featuredImage.node.sourceUrl.replace('http://', 'https://')
+      : '/logo.png';
+
+    return {
       title: product.title,
       description: `Mua ${product.title} chính hãng tại VPEM Corporation. SKU: ${product.productData?.productSku || 'Đang cập nhật'}.`,
-      images: [
-        {
-          url: imageUrl,
-          width: 800,
-          height: 600,
-          alt: product.title,
-        },
-      ],
-      type: 'article',
-    },
-  };
+      openGraph: {
+        title: product.title,
+        description: `Mua ${product.title} chính hãng tại VPEM Corporation. SKU: ${product.productData?.productSku || 'Đang cập nhật'}.`,
+        images: [
+          {
+            url: imageUrl,
+            width: 800,
+            height: 600,
+            alt: product.title,
+          },
+        ],
+        type: 'article',
+      },
+    };
+  } catch {
+    return { title: 'Sản phẩm | VPEM' };
+  }
 }
 
 export default async function ProductDetailPage({
@@ -142,7 +147,7 @@ export default async function ProductDetailPage({
 }) {
   const { locale, slug } = await params;
 
-  const data = await fetchGraphQL(GET_PRODUCT_AND_RELATED, { id: slug }, 0);
+  const data = await fetchGraphQL(GET_PRODUCT_AND_RELATED, { id: slug }, 300, ['products']);
   const fetchedProduct = data?.vpemProduct;
   const allProducts = data?.vpemProducts?.nodes || [];
 

@@ -14,16 +14,15 @@ function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ locale: string }> }
-) {
-  const { locale } = await params;
-  const isVi = locale === 'vi';
-  const langTag = locale.toUpperCase();
+export async function POST(request: Request) {
+  let locale = 'vi';
 
   try {
     const body = await request.json();
+    locale = body?.locale === 'en' ? 'en' : 'vi';
+    const isVi = locale === 'vi';
+    const langTag = locale.toUpperCase();
+
     const name = String(body?.name || '').trim();
     const email = String(body?.email || '').trim();
     const phone = String(body?.phone || '').trim();
@@ -115,6 +114,7 @@ export async function POST(
       { status: 200 }
     );
   } catch (error) {
+    const isVi = locale === 'vi';
     console.error('Lỗi gửi email:', error);
     return NextResponse.json(
       {
