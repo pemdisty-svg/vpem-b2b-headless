@@ -9,11 +9,22 @@ export const dynamic = 'force-dynamic';
 // 1. TỐI ƯU SEO CHO TRANG CHỦ (Tự động dịch Tiêu đề theo ngôn ngữ)
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
+  const isVi = locale === 'vi';
+  const title = isVi ? 'Trang chủ' : 'Home';
+  const description = isVi
+    ? 'Hệ sinh thái phân phối thiết bị công nghệ chính hãng hàng đầu tại Việt Nam.'
+    : 'The leading genuine technology distribution ecosystem in Vietnam.';
+
   return {
-    title: locale === 'vi' ? 'Trang chủ | VPEM Corporation' : 'Home | VPEM Corporation',
-    description: locale === 'vi' 
-      ? 'Hệ sinh thái phân phối thiết bị công nghệ chính hãng hàng đầu tại Việt Nam.' 
-      : 'The leading genuine technology distribution ecosystem in Vietnam.',
+    title,
+    description,
+    openGraph: {
+      title: `${title} | VPEM Corporation`,
+      description,
+      url: isVi ? 'https://vpem.vn' : 'https://vpem.vn/en',
+      locale: isVi ? 'vi_VN' : 'en_US',
+      type: 'website',
+    },
   };
 }
 

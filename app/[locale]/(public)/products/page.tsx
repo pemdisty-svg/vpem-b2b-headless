@@ -1,4 +1,5 @@
 import React from 'react';
+import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import ProductCard, { ProductType } from '../../../../components/ProductCard';
 import CategoryFilterSidebar, {
@@ -8,6 +9,31 @@ import CategoryFilterSidebar, {
 import { fetchGraphQL, resolveWpImageUrl } from '../../../../lib/api';
 
 export const revalidate = 300;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const isVi = locale === 'vi';
+  const title = isVi ? 'Sản phẩm' : 'Products';
+  const description = isVi
+    ? 'Danh mục thiết bị công nghệ, laptop, PC, màn hình Mytechsun, Dell, MSI, HP, ViewSonic chính hãng phân phối bởi VPEM Corporation.'
+    : 'Genuine enterprise hardware catalog including Mytechsun, Dell, MSI, HP, and ViewSonic distributed by VPEM Corporation.';
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title: `${title} | VPEM Corporation`,
+      description,
+      url: isVi ? 'https://vpem.vn/products' : 'https://vpem.vn/en/products',
+      locale: isVi ? 'vi_VN' : 'en_US',
+      type: 'website',
+    },
+  };
+}
 
 const GET_PRODUCTS_AND_FILTERS_QUERY = `
   query GetProductsAndFilters {
@@ -81,7 +107,12 @@ export default async function ProductsPage({
   const { category, brand, q } = await searchParams;
   const t = await getTranslations('Products');
 
-  const data = await fetchGraphQL(GET_PRODUCTS_AND_FILTERS_QUERY, {}, 300);
+  let data: any = null;
+  try {
+    data = await fetchGraphQL(GET_PRODUCTS_AND_FILTERS_QUERY, {}, 300, ['products']);
+  } catch (error) {
+    console.error('ProductsPage fetch error:', error);
+  }
 
   const productsData = data?.vpemProducts?.nodes || [];
   const wpCategories: CategoryTerm[] = data?.productCategories?.nodes || [];
